@@ -1,0 +1,300 @@
+{
+  "dataset": {
+    "source": "Local weather_dataset (Cloudy, Foggy, Rainy, Snowy, Sunny)",
+    "total_images": 5500,
+    "skipped_corrupt": 0,
+    "train_images": 4400,
+    "test_images": 1100,
+    "classes": [
+      "Cloudy",
+      "Foggy",
+      "Rainy",
+      "Snowy",
+      "Sunny"
+    ],
+    "class_counts": {
+      "Cloudy": 1100,
+      "Foggy": 1100,
+      "Rainy": 1100,
+      "Snowy": 1100,
+      "Sunny": 1100
+    }
+  },
+  "models": {
+    "mobilenet_lr": {
+      "name": "MobileNetV2 + LogisticRegression",
+      "accuracy": 0.7873,
+      "macro_f1": 0.788,
+      "confusion_matrix": [
+        [
+          142,
+          6,
+          24,
+          4,
+          44
+        ],
+        [
+          12,
+          189,
+          8,
+          9,
+          2
+        ],
+        [
+          23,
+          11,
+          171,
+          3,
+          12
+        ],
+        [
+          9,
+          2,
+          8,
+          200,
+          1
+        ],
+        [
+          39,
+          5,
+          9,
+          3,
+          164
+        ]
+      ],
+      "per_class": {
+        "Cloudy": {
+          "precision": 0.6311,
+          "recall": 0.6455,
+          "f1": 0.6382,
+          "support": 220
+        },
+        "Foggy": {
+          "precision": 0.8873,
+          "recall": 0.8591,
+          "f1": 0.873,
+          "support": 220
+        },
+        "Rainy": {
+          "precision": 0.7773,
+          "recall": 0.7773,
+          "f1": 0.7773,
+          "support": 220
+        },
+        "Snowy": {
+          "precision": 0.9132,
+          "recall": 0.9091,
+          "f1": 0.9112,
+          "support": 220
+        },
+        "Sunny": {
+          "precision": 0.7354,
+          "recall": 0.7455,
+          "f1": 0.7404,
+          "support": 220
+        }
+      }
+    },
+    "mobilenet_mlp": {
+      "name": "MobileNetV2 + MLP Head",
+      "accuracy": 0.7909,
+      "macro_f1": 0.791,
+      "confusion_matrix": [
+        [
+          143,
+          3,
+          28,
+          5,
+          41
+        ],
+        [
+          4,
+          190,
+          14,
+          8,
+          4
+        ],
+        [
+          25,
+          14,
+          169,
+          2,
+          10
+        ],
+        [
+          5,
+          3,
+          6,
+          204,
+          2
+        ],
+        [
+          41,
+          3,
+          8,
+          4,
+          164
+        ]
+      ],
+      "per_class": {
+        "Cloudy": {
+          "precision": 0.656,
+          "recall": 0.65,
+          "f1": 0.653,
+          "support": 220
+        },
+        "Foggy": {
+          "precision": 0.892,
+          "recall": 0.8636,
+          "f1": 0.8776,
+          "support": 220
+        },
+        "Rainy": {
+          "precision": 0.7511,
+          "recall": 0.7682,
+          "f1": 0.7596,
+          "support": 220
+        },
+        "Snowy": {
+          "precision": 0.9148,
+          "recall": 0.9273,
+          "f1": 0.921,
+          "support": 220
+        },
+        "Sunny": {
+          "precision": 0.7421,
+          "recall": 0.7455,
+          "f1": 0.7438,
+          "support": 220
+        }
+      }
+    },
+    "classical_rf": {
+      "name": "Classical Haze/Color + RF",
+      "accuracy": 0.6964,
+      "macro_f1": 0.6929,
+      "confusion_matrix": [
+        [
+          117,
+          23,
+          38,
+          16,
+          26
+        ],
+        [
+          14,
+          152,
+          21,
+          29,
+          4
+        ],
+        [
+          40,
+          22,
+          128,
+          18,
+          12
+        ],
+        [
+          8,
+          7,
+          12,
+          185,
+          8
+        ],
+        [
+          23,
+          0,
+          11,
+          2,
+          184
+        ]
+      ],
+      "per_class": {
+        "Cloudy": {
+          "precision": 0.5792,
+          "recall": 0.5318,
+          "f1": 0.5545,
+          "support": 220
+        },
+        "Foggy": {
+          "precision": 0.7451,
+          "recall": 0.6909,
+          "f1": 0.717,
+          "support": 220
+        },
+        "Rainy": {
+          "precision": 0.6095,
+          "recall": 0.5818,
+          "f1": 0.5953,
+          "support": 220
+        },
+        "Snowy": {
+          "precision": 0.74,
+          "recall": 0.8409,
+          "f1": 0.7872,
+          "support": 220
+        },
+        "Sunny": {
+          "precision": 0.7863,
+          "recall": 0.8364,
+          "f1": 0.8106,
+          "support": 220
+        }
+      }
+    }
+  },
+  "best_model": "mobilenet_mlp",
+  "samples": [
+    {
+      "class": "Cloudy",
+      "filename": "cloudy_1.jpg",
+      "url": "/static/samples/cloudy_1.jpg"
+    },
+    {
+      "class": "Cloudy",
+      "filename": "cloudy_2.jpg",
+      "url": "/static/samples/cloudy_2.jpg"
+    },
+    {
+      "class": "Foggy",
+      "filename": "foggy_1.jpg",
+      "url": "/static/samples/foggy_1.jpg"
+    },
+    {
+      "class": "Foggy",
+      "filename": "foggy_2.jpg",
+      "url": "/static/samples/foggy_2.jpg"
+    },
+    {
+      "class": "Rainy",
+      "filename": "rainy_1.jpg",
+      "url": "/static/samples/rainy_1.jpg"
+    },
+    {
+      "class": "Rainy",
+      "filename": "rainy_2.jpg",
+      "url": "/static/samples/rainy_2.jpg"
+    },
+    {
+      "class": "Snowy",
+      "filename": "snowy_1.jpg",
+      "url": "/static/samples/snowy_1.jpg"
+    },
+    {
+      "class": "Snowy",
+      "filename": "snowy_2.jpg",
+      "url": "/static/samples/snowy_2.jpg"
+    },
+    {
+      "class": "Sunny",
+      "filename": "sunny_1.jpg",
+      "url": "/static/samples/sunny_1.jpg"
+    },
+    {
+      "class": "Sunny",
+      "filename": "sunny_2.jpg",
+      "url": "/static/samples/sunny_2.jpg"
+    }
+  ]
+}

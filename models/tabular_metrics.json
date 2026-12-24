@@ -1,0 +1,378 @@
+{
+  "dataset": {
+    "source": "Szeged Hourly Weather History (2006-2016)",
+    "raw_rows": 96453,
+    "duplicates_removed": 24,
+    "invalid_pressure_removed": 1288,
+    "clean_rows": 95141,
+    "threshold_km": 8.0,
+    "clear_count": 73789,
+    "reduced_count": 21352,
+    "clear_pct": 77.56,
+    "reduced_pct": 22.44,
+    "visibility_min_km": 0.0,
+    "visibility_max_km": 16.1,
+    "visibility_mean_km": 10.38,
+    "features": [
+      "temperature_c",
+      "pressure_hpa",
+      "humidity_pct",
+      "dewpoint_spread_c",
+      "wind_speed_ms",
+      "hour",
+      "precipitation",
+      "month"
+    ],
+    "feature_ranges": {
+      "temperature_c": {
+        "min": -21.82,
+        "max": 39.91,
+        "mean": 11.95
+      },
+      "pressure_hpa": {
+        "min": 973.78,
+        "max": 1046.38,
+        "mean": 1016.81
+      },
+      "humidity_pct": {
+        "min": 1.0,
+        "max": 100.0,
+        "mean": 73.5
+      },
+      "dewpoint_spread_c": {
+        "min": 0.0,
+        "max": 50.76,
+        "mean": 5.39
+      },
+      "wind_speed_ms": {
+        "min": 0.0,
+        "max": 17.74,
+        "mean": 3.0
+      },
+      "hour": {
+        "min": 0.0,
+        "max": 23.0,
+        "mean": 11.5
+      },
+      "precipitation": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.0
+      },
+      "month": {
+        "min": 1.0,
+        "max": 12.0,
+        "mean": 6.51
+      }
+    }
+  },
+  "models": {
+    "random_forest": {
+      "model": "Random Forest",
+      "train_samples": 76112,
+      "test_samples": 19029,
+      "threshold_prob": 0.5,
+      "stage1_classifier": {
+        "accuracy": 0.8877,
+        "balanced_accuracy": 0.8773,
+        "precision_reduced": 0.7053,
+        "recall_reduced": 0.8583,
+        "f1_reduced": 0.7743,
+        "roc_auc": 0.9533,
+        "confusion_matrix": {
+          "true_clear": 13226,
+          "false_reduced": 1532,
+          "false_clear": 605,
+          "true_reduced": 3666
+        }
+      },
+      "stage2_reduced_only": {
+        "mae_km": 1.3146,
+        "rmse_km": 1.6897,
+        "r2": 0.4826,
+        "n_samples": 4271
+      },
+      "end_to_end_pipeline": {
+        "mae_km": 1.9121,
+        "rmse_km": 2.8386,
+        "r2": 0.5363
+      },
+      "feature_importance": {
+        "dewpoint_spread_c": 0.2866,
+        "humidity_pct": 0.2809,
+        "temperature_c": 0.1647,
+        "month": 0.0762,
+        "pressure_hpa": 0.0741,
+        "wind_speed_ms": 0.0659,
+        "hour": 0.0512,
+        "precipitation": 0.0005
+      },
+      "scenarios": [
+        {
+          "name": "Default / Clear",
+          "temperature_c": 16.8,
+          "humidity_pct": 68,
+          "wind_speed_ms": 7.2,
+          "pressure_hpa": 1008,
+          "visibility_km": 11.06,
+          "condition": "Clear",
+          "confidence_pct": 96.9,
+          "reduced_prob": 0.0306
+        },
+        {
+          "name": "Perfect Weather",
+          "temperature_c": 20.0,
+          "humidity_pct": 40,
+          "wind_speed_ms": 3.0,
+          "pressure_hpa": 1025,
+          "visibility_km": 12.34,
+          "condition": "Clear",
+          "confidence_pct": 99.9,
+          "reduced_prob": 0.0014
+        },
+        {
+          "name": "Hot & Dry",
+          "temperature_c": 35.0,
+          "humidity_pct": 20,
+          "wind_speed_ms": 4.0,
+          "pressure_hpa": 1018,
+          "visibility_km": 10.64,
+          "condition": "Clear",
+          "confidence_pct": 100.0,
+          "reduced_prob": 0.0003
+        },
+        {
+          "name": "Misty Morning",
+          "temperature_c": 10.0,
+          "humidity_pct": 85,
+          "wind_speed_ms": 2.0,
+          "pressure_hpa": 1010,
+          "visibility_km": 10.6,
+          "condition": "Clear",
+          "confidence_pct": 53.6,
+          "reduced_prob": 0.4639
+        },
+        {
+          "name": "Snowy",
+          "temperature_c": -5.0,
+          "humidity_pct": 80,
+          "wind_speed_ms": 5.0,
+          "pressure_hpa": 1025,
+          "visibility_km": 5.81,
+          "condition": "Reduced",
+          "confidence_pct": 51.0,
+          "reduced_prob": 0.5098
+        },
+        {
+          "name": "Extreme Cold",
+          "temperature_c": -15.0,
+          "humidity_pct": 60,
+          "wind_speed_ms": 2.0,
+          "pressure_hpa": 1030,
+          "visibility_km": 10.33,
+          "condition": "Clear",
+          "confidence_pct": 68.1,
+          "reduced_prob": 0.319
+        },
+        {
+          "name": "Post-Rain",
+          "temperature_c": 18.0,
+          "humidity_pct": 70,
+          "wind_speed_ms": 6.0,
+          "pressure_hpa": 1015,
+          "visibility_km": 11.26,
+          "condition": "Clear",
+          "confidence_pct": 98.5,
+          "reduced_prob": 0.0153
+        },
+        {
+          "name": "Dust Storm",
+          "temperature_c": 30.0,
+          "humidity_pct": 15,
+          "wind_speed_ms": 18.0,
+          "pressure_hpa": 1000,
+          "visibility_km": 10.34,
+          "condition": "Clear",
+          "confidence_pct": 82.4,
+          "reduced_prob": 0.176
+        },
+        {
+          "name": "Dense Fog",
+          "temperature_c": 2.0,
+          "humidity_pct": 98,
+          "wind_speed_ms": 0.5,
+          "pressure_hpa": 1000,
+          "visibility_km": 2.77,
+          "condition": "Reduced",
+          "confidence_pct": 95.8,
+          "reduced_prob": 0.9577
+        },
+        {
+          "name": "Thunderstorm",
+          "temperature_c": 18.0,
+          "humidity_pct": 96,
+          "wind_speed_ms": 12.0,
+          "pressure_hpa": 985,
+          "visibility_km": 9.96,
+          "condition": "Clear",
+          "confidence_pct": 58.2,
+          "reduced_prob": 0.4179
+        }
+      ]
+    },
+    "xgboost": {
+      "model": "XGBoost",
+      "train_samples": 76112,
+      "test_samples": 19029,
+      "threshold_prob": 0.5,
+      "stage1_classifier": {
+        "accuracy": 0.8786,
+        "balanced_accuracy": 0.8786,
+        "precision_reduced": 0.6768,
+        "recall_reduced": 0.8787,
+        "f1_reduced": 0.7647,
+        "roc_auc": 0.9523,
+        "confusion_matrix": {
+          "true_clear": 12966,
+          "false_reduced": 1792,
+          "false_clear": 518,
+          "true_reduced": 3753
+        }
+      },
+      "stage2_reduced_only": {
+        "mae_km": 1.3654,
+        "rmse_km": 1.721,
+        "r2": 0.4632,
+        "n_samples": 4271
+      },
+      "end_to_end_pipeline": {
+        "mae_km": 1.9721,
+        "rmse_km": 2.8828,
+        "r2": 0.5217
+      },
+      "feature_importance": {
+        "dewpoint_spread_c": 0.4401,
+        "humidity_pct": 0.2444,
+        "temperature_c": 0.0826,
+        "month": 0.0778,
+        "hour": 0.0524,
+        "pressure_hpa": 0.0379,
+        "wind_speed_ms": 0.0359,
+        "precipitation": 0.0289
+      },
+      "scenarios": [
+        {
+          "name": "Default / Clear",
+          "temperature_c": 16.8,
+          "humidity_pct": 68,
+          "wind_speed_ms": 7.2,
+          "pressure_hpa": 1008,
+          "visibility_km": 11.08,
+          "condition": "Clear",
+          "confidence_pct": 99.0,
+          "reduced_prob": 0.0096
+        },
+        {
+          "name": "Perfect Weather",
+          "temperature_c": 20.0,
+          "humidity_pct": 40,
+          "wind_speed_ms": 3.0,
+          "pressure_hpa": 1025,
+          "visibility_km": 12.11,
+          "condition": "Clear",
+          "confidence_pct": 100.0,
+          "reduced_prob": 0.0002
+        },
+        {
+          "name": "Hot & Dry",
+          "temperature_c": 35.0,
+          "humidity_pct": 20,
+          "wind_speed_ms": 4.0,
+          "pressure_hpa": 1018,
+          "visibility_km": 11.69,
+          "condition": "Clear",
+          "confidence_pct": 100.0,
+          "reduced_prob": 0.0001
+        },
+        {
+          "name": "Misty Morning",
+          "temperature_c": 10.0,
+          "humidity_pct": 85,
+          "wind_speed_ms": 2.0,
+          "pressure_hpa": 1010,
+          "visibility_km": 6.06,
+          "condition": "Reduced",
+          "confidence_pct": 52.9,
+          "reduced_prob": 0.5288
+        },
+        {
+          "name": "Snowy",
+          "temperature_c": -5.0,
+          "humidity_pct": 80,
+          "wind_speed_ms": 5.0,
+          "pressure_hpa": 1025,
+          "visibility_km": 4.03,
+          "condition": "Reduced",
+          "confidence_pct": 77.2,
+          "reduced_prob": 0.772
+        },
+        {
+          "name": "Extreme Cold",
+          "temperature_c": -15.0,
+          "humidity_pct": 60,
+          "wind_speed_ms": 2.0,
+          "pressure_hpa": 1030,
+          "visibility_km": 10.82,
+          "condition": "Clear",
+          "confidence_pct": 96.5,
+          "reduced_prob": 0.0346
+        },
+        {
+          "name": "Post-Rain",
+          "temperature_c": 18.0,
+          "humidity_pct": 70,
+          "wind_speed_ms": 6.0,
+          "pressure_hpa": 1015,
+          "visibility_km": 11.12,
+          "condition": "Clear",
+          "confidence_pct": 92.4,
+          "reduced_prob": 0.0759
+        },
+        {
+          "name": "Dust Storm",
+          "temperature_c": 30.0,
+          "humidity_pct": 15,
+          "wind_speed_ms": 18.0,
+          "pressure_hpa": 1000,
+          "visibility_km": 9.35,
+          "condition": "Clear",
+          "confidence_pct": 99.0,
+          "reduced_prob": 0.0104
+        },
+        {
+          "name": "Dense Fog",
+          "temperature_c": 2.0,
+          "humidity_pct": 98,
+          "wind_speed_ms": 0.5,
+          "pressure_hpa": 1000,
+          "visibility_km": 2.82,
+          "condition": "Reduced",
+          "confidence_pct": 99.1,
+          "reduced_prob": 0.9912
+        },
+        {
+          "name": "Thunderstorm",
+          "temperature_c": 18.0,
+          "humidity_pct": 96,
+          "wind_speed_ms": 12.0,
+          "pressure_hpa": 985,
+          "visibility_km": 2.74,
+          "condition": "Reduced",
+          "confidence_pct": 57.2,
+          "reduced_prob": 0.5716
+        }
+      ]
+    }
+  },
+  "best_model": "random_forest"
+}
