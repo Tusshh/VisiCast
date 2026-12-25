@@ -1,51 +1,47 @@
 ---
-title: Vista-range Dual-Mode Weather Visibility
+title: VisiCast XGBoost Weather Visibility
 emoji: 🌫️
-colorFrom: teal
-colorTo: blue
+colorFrom: blue
+colorTo: indigo
 sdk: docker
 app_port: 7860
 ---
 
-# Vista-range · Dual-Mode Weather Visibility Prediction
+# VisiCast · Atmospheric Visibility Console (FastAPI + XGBoost-Only)
 
-An end-to-end machine learning web application combining:
+A weather-only meteorological visibility prediction web application powered strictly by **XGBoost** (`XGBClassifier` + `XGBRegressor`) and served via **FastAPI** + **Uvicorn**, with a **Light / Dark Atmospheric Console** exposing every model parameter:
 
-1. **Tabular Two-Stage Visibility Engine** (matching the project PDF & Vista-range architecture)
-   - Trained on **95,141 cleaned hourly meteorological records** (Szeged Weather History 2006–2016)
-   - Uses **8 core weather features**: temperature (°C), pressure (hPa), relative humidity (%), dewpoint spread (°C via Magnus-Tetens), wind speed (m/s), hour of day (0–23), precipitation indicator (0/1), and month (1–12)
-   - **Stage 1**: Binary Classifier — Clear (`>= 8 km`) vs. Reduced (`< 8 km`)
-   - **Stage 2**: Specialized Regressors for Reduced and Clear regimes
-   - Compares **Random Forest** vs. **XGBoost** on a stratified 80/20 split (`76,112` train / `19,029` test)
-
-2. **Image-Based Weather & Visibility Analyzer** (trained on the local `weather_dataset`)
-   - **5,500 images** (`1,100` each of `Cloudy`, `Foggy`, `Rainy`, `Snowy`, `Sunny`), `0` skipped
-   - Compares **MobileNetV2 transfer learning** (frozen ImageNet backbone + `MLPClassifier` / `LogisticRegression` heads) against a **Classical 72-D Haze/Color/Texture Random Forest** baseline on a stratified 80/20 split (`4,400` train / `1,100` test)
-   - Extracts interpretable atmospheric telemetry: **Dark Channel Prior haze index**, contrast, saturation, brightness, and Laplacian edge sharpness
-   - *Note*: Because `weather_dataset` provides discrete weather class labels rather than LiDAR/transmissometer km ground truth, the image-mode km readout is clearly labeled as a heuristic combining weather-class probabilities with the Dark Channel haze index.
+- **Full-Parameter Inputs**:
+  - **Core Atmosphere**: temperature (`°C`), apparent / feels-like temperature (`°C`), humidity (`%`), wind speed (`m/s`), pressure (`hPa`), precipitation (`0/1`)
+  - **Time & Wind Advection**: hour (`0–23`), month (`1–12`), day of month (`1–31`), wind bearing (`0–360°` with live compass indicator)
+  - **Past Persistence & 1h Trends** (`nowcast_8km`, zero future leakage): `vis_lag1`, `vis_lag2`, `vis_lag3`, `precip_lag1`, and 1h deltas (`temp_delta1`, `rh_delta1`, `pres_delta1`, `spread_delta1`, `wind_delta1`)
+- **Two-Stage Boosted XGBoost Engine**:
+  - Trained on **95,119 cleaned hourly meteorological records** (Szeged Weather History 2006–2016; duplicates, `pressure <= 0`, and `humidity <= 0` removed)
+  - **46 engineered physics & harmonic features** (Magnus-Tetens dewpoint & spread, vapor pressures, VPD, log-VPD, absolute humidity, mixing ratio, air density, Stull wet-bulb temp & depression, LCL cloud base height, fog potential, calm-wind fog risk, RH/wind ratio, pressure anomalies, 1st & 2nd cyclical harmonics, wind-bearing sin/cos, regime flags)
+  - **25 past-only persistence & thermodynamic delta features** for `nowcast_8km` (71 total features)
+  - **Stage 1**: Tuned `XGBClassifier` (`max_bin=512`, `learning_rate=0.02`, early stopping + validation threshold tuning)
+  - **Stage 2**: Specialized Clear & Reduced `XGBRegressor` models (`max_depth=8`, `learning_rate=0.03`, early stopping)
+  - **Probability-Blended Output**: API returns smooth probability-weighted expected visibility (`vis_blended_km`) by default alongside the hard-switch value (`vis_hard_km`) and diagnostic warnings
 
 ---
 
-## Real Benchmark Results
+## Real Benchmark Results (Boosted XGBoost Only — Existing Saved Bundles)
 
-### Tabular Two-Stage Models (`19,029` held-out test samples)
-
-| Model | Accuracy | Balanced Acc | Recall (Reduced) | ROC-AUC | Stage-2 Reduced MAE | E2E MAE | E2E R² |
+| XGBoost Mode | Features | Accuracy | ROC-AUC | F1 (Reduced) | E2E MAE | E2E R² | Temporal 2015–16 Holdout |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Random Forest (2-stage)** | **88.77%** | 87.73% | 85.83% | **0.9533** | **1.31 km** | **1.91 km** | **0.536** |
-| **XGBoost (2-stage)** | 87.86% | **87.86%** | **87.87%** | 0.9523 | 1.37 km | 1.97 km | 0.522 |
+| **XGBoost Nowcast (8 km + Lag)** | 71 | **95.45%** | **0.9865** | **0.8980** | **0.835 km** *(hard: 0.842)* | **0.8765** *(hard: 0.8670)* | **94.37%** |
+| **XGBoost Hazard (`<4 km`)** | 46 | **95.95%** | **0.9791** | **0.7794** | **1.467 km** *(hard: 1.478)* | **0.7538** *(hard: 0.7405)* | **92.60%** |
+| **XGBoost Instant (8 km)** | 46 | **92.84%** | **0.9716** | **0.8339** | **1.444 km** *(hard: 1.470)* | **0.7490** *(hard: 0.7131)* | **87.58%** |
 
-Top Stage-1 features (XGBoost): `dewpoint_spread_c` (44.0%), `humidity_pct` (24.4%), `temperature_c` (8.3%), `month` (7.8%), `hour` (5.2%).
+---
 
-### Image Weather Classifiers (`1,100` held-out test images, 220/class)
+## Model Audit Notes
 
-| Model | Accuracy | Macro-F1 |
-| --- | ---: | ---: |
-| **MobileNetV2 + MLP Head** | **79.09%** | **0.7910** |
-| MobileNetV2 + LogisticRegression | 78.73% | 0.7880 |
-| Classical Haze/Color + Random Forest | 69.64% | 0.6929 |
-
-Per-class F1 (`MobileNetV2 + MLP Head`): **Snowy** `0.921`, **Foggy** `0.878`, **Rainy** `0.760`, **Sunny** `0.744`, **Cloudy** `0.653`.
+- **`nowcast_8km` lag dominance**: `vis_lag1_lt8` (72.9%) and `vis_lag1` (12.2%) account for **~85%** of classifier importance (a simple `vis_lag1 < 8` persistence baseline already reaches **93.95%** accuracy). If weather inputs are changed without updating past visibility lags, Nowcast will anchor to the stale lag; VisiCast now surfaces a live warning when this happens.
+- **Sensor cap regime shift (2006–2016)**: Only 7–15% of clear observations hit `16.1 km` in 2006–2012 (median `~10 km`), versus 24–35% in 2013–2016. Instant models therefore average `~11 km` on clear days.
+- **Sparse `precipitation` label**: Only **112 / 95,119 (0.12%)** cleaned rows have `precipitation=1` in the dataset regex, so rain/snow sensitivity is limited.
+- **Local vs. UTC hour (fixed in `train_tabular.py`)**: `Formatted Date` includes `+0100/+0200` offsets; converting to UTC shifted diurnal fog timing backward by 1–2 hours. `train_tabular.py` now preserves local solar hour/month/day while keeping UTC for monotonic 1h lag checks, and uses leak-free `<=2013 / 2014 / 2015–16` temporal early-stopping evaluation. Re-train when running in an environment where `xgboost` native library is allowed.
+- **Hard-switch vs. probability-blended visibility**: `/api/predict` now computes both `vis_blended_km` (`E[vis] = p * vis_red + (1 - p) * vis_clear`, default) and `vis_hard_km` to avoid sharp jumps on borderline regimes.
 
 ---
 
@@ -53,22 +49,19 @@ Per-class F1 (`MobileNetV2 + MLP Head`): **Snowy** `0.921`, **Foggy** `0.878`, *
 
 ```text
 climate-visibility/
-├── app.py                     # Flask REST API + dashboard server (port 7860)
-├── requirements.txt           # Python dependencies for local & Docker deployment
-├── Dockerfile                 # Hugging Face Spaces Docker deployment
+├── app.py                     # FastAPI REST API + dashboard server (port 7860)
+├── requirements.txt           # Python dependencies (FastAPI + Uvicorn + XGBoost)
+├── Dockerfile                 # Docker deployment (Uvicorn)
 ├── data/
-│   └── weatherHistory.csv     # Szeged hourly weather dataset (ignored in git)
-├── models/                    # Trained joblib bundles + real evaluation JSONs
+│   └── weatherHistory.csv     # Szeged hourly weather dataset
+├── models/                    # Trained boosted XGBoost joblib bundles + tabular_metrics.json
 ├── scripts/
-│   ├── image_features.py      # Shared haze/contrast/texture features (train & serve)
-│   ├── train_tabular.py       # Two-stage Random Forest & XGBoost training pipeline
-│   └── train_image.py         # MobileNetV2 transfer learning & classical RF baseline
+│   └── train_tabular.py       # Boosted two-stage XGBoost training pipeline
 ├── templates/
-│   └── index.html             # Dual-mode dark-themed Vista-range dashboard
+│   └── index.html             # VisiCast Atmospheric Visibility Console UI
 └── static/
-    ├── style.css              # Responsive dark teal-slate UI styling
-    ├── app.js                 # Live horizon SVG, API client, metrics visualizer
-    └── samples/               # 10 sample thumbnails (2/class) for 1-click testing
+    ├── style.css              # Light / Dark Observatory styling + responsive grid
+    └── app.js                 # Arc gauge, horizon SVG, compass, API client, benchmarks
 ```
 
 ---
@@ -79,30 +72,25 @@ climate-visibility/
 # Activate the project virtual environment
 .\.venv\Scripts\Activate.ps1
 
-# Run the Flask dashboard (serves on http://localhost:7860)
+# Install updated dependencies (FastAPI + Uvicorn)
+pip install -r requirements.txt
+
+# Run the FastAPI server (serves on http://localhost:7860)
+uvicorn app:app --host 0.0.0.0 --port 7860
+# or:
 python app.py
 ```
 
 ### Re-training Models
 
 ```powershell
-# Tabular two-stage models (RF + XGBoost)
 python scripts/train_tabular.py
-
-# Image models (MobileNetV2 + Classical Haze RF)
-python scripts/train_image.py
 ```
 
 ## API Endpoints
 
-- `GET /` — Interactive dual-mode dashboard
-- `GET /api/health` — Loaded models and health status
-- `GET /api/metrics` — Full evaluation metrics, confusion matrices, feature importances, scenarios, and sample list
-- `POST /api/predict` — Tabular two-stage prediction (`model`, `temperature_c`, `humidity_pct`, `wind_speed_ms`, `pressure_hpa`, `hour`, `month`, `precipitation`)
-- `POST /api/predict-image` — Multipart file upload (`image`, `model`) or JSON (`sample`, `model`)
-
-## Deploy to Hugging Face Spaces
-
-1. Create a new **Docker** Space on Hugging Face Spaces (set port `7860`).
-2. Push this folder (including `models/` and `static/samples/`, excluding `data/*.csv` and `.venv/`).
-3. Hugging Face automatically builds `Dockerfile`, pre-caches the MobileNetV2 weights, and serves the app via `gunicorn`.
+- `GET /` — VisiCast weather visibility console
+- `GET /docs` — Interactive FastAPI Swagger documentation
+- `GET /api/health` — Loaded XGBoost models and health status
+- `GET /api/metrics` — Full evaluation metrics, confusion matrices, and scenario tables
+- `POST /api/predict` — Full-parameter XGBoost visibility prediction (blended + hard-switch + warnings + derived telemetry)
